@@ -182,5 +182,13 @@ in the Docker volume.
 - Designed as a locally hosted proof of concept.
 - Customer communications are drafts and are not sent automatically.
 - Reports represent snapshots of current operational activity.
-- Production-level authentication and access controls are
-  outside the current project scope.
+
+
+## Future Development
+
+- Staff authentication and role-based access control.
+- Customer communication approval and automated email delivery.
+- Interactive dashboards for multi-site operational reporting.
+- Integration with existing quoting, booking and invoicing systems.
+- Centralised error monitoring and staff notifications.
+- Production deployment with automated backups.
