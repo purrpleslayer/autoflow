@@ -1,0 +1,505 @@
+{
+  "name": "Repair Job Tracking",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Repair Job Status Update",
+        "formDescription": "Update the status of an existing repair job.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job ID",
+              "fieldName": "job_id",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "New Status",
+              "fieldType": "dropdown",
+              "fieldName": "new_status",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "needs_review"
+                  },
+                  {
+                    "option": "pending_assessment"
+                  },
+                  {
+                    "option": "quoted"
+                  },
+                  {
+                    "option": "booked"
+                  },
+                  {
+                    "option": "in_repair"
+                  },
+                  {
+                    "option": "completed"
+                  },
+                  {
+                    "option": "cancelled"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Staff Notes",
+              "fieldType": "textarea",
+              "fieldName": "staff_notes"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "90ac5f1d-61af-463b-818e-97f6fcfe85a3",
+      "name": "On form submission",
+      "webhookId": "b06b5c3d-f891-48c3-97b3-02a4859da165"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6gmCwW5ji41GNOVn",
+          "mode": "list",
+          "cachedResultName": "repair_jobs",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6gmCwW5ji41GNOVn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_id",
+              "keyValue": "={{ $json.job_id.trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8c001d6b-c1f4-4172-9b1e-a596b9856b75",
+      "name": "Retreive Repair Job",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $(\"On form submission\").first().json;\nconst job = $json;\n\n// Check whether the job exists\nif (!job.job_id) {\n  return {\n    json: {\n      valid: false,\n      message: \"Repair job not found.\"\n    }\n  };\n}\n\n// Define permitted status transitions\nconst allowedTransitions = {\n  needs_review: [\"pending_assessment\", \"cancelled\"],\n  pending_assessment: [\"quoted\", \"needs_review\", \"cancelled\"],\n  quoted: [\"booked\", \"cancelled\"],\n  booked: [\"in_repair\", \"cancelled\"],\n  in_repair: [\"completed\"],\n  completed: [],\n  cancelled: []\n};\n\nconst currentStatus = job.status;\nconst newStatus = form.new_status;\n\nconst allowed = allowedTransitions[currentStatus] ?? [];\n\n// Reject invalid transitions\nif (!allowed.includes(newStatus)) {\n  return {\n    json: {\n      valid: false,\n      job_id: job.job_id,\n      message: `Invalid transition: ${currentStatus} to ${newStatus}`\n    }\n  };\n}\n\n// Return validated status update\nreturn {\n  json: {\n    valid: true,\n    job_id: job.job_id,\n    previous_status: currentStatus,\n    new_status: newStatus,\n    staff_notes: form.staff_notes || \"\",\n    changed_at: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d3ce904d-62f7-4704-ab53-60aab429c3b3",
+      "name": "Validate Status Transition"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dd66e367-fb72-4cf4-90f5-2cc34bd8a8be",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "46ad3767-b061-4dac-ac6d-cd275a2543b4",
+      "name": "Is Valid Transition?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.message }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        896,
+        96
+      ],
+      "id": "9e5939b1-fe5e-46c5-80f5-c44835bdae3e",
+      "name": "Reject Status Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6gmCwW5ji41GNOVn",
+          "mode": "list",
+          "cachedResultName": "repair_jobs",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6gmCwW5ji41GNOVn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_id",
+              "keyValue": "={{ $json.job_id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "={{ $json.previous_status }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.new_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "site",
+              "displayName": "site",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "original_enquiry",
+              "displayName": "original_enquiry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "vehicle_make",
+              "displayName": "vehicle_make",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "vehicle_model",
+              "displayName": "vehicle_model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "vehicle_year",
+              "displayName": "vehicle_year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "damage_description",
+              "displayName": "damage_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "repair_request",
+              "displayName": "repair_request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "request_type",
+              "displayName": "request_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "preferred_appointment",
+              "displayName": "preferred_appointment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_fields",
+              "displayName": "missing_fields",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "invalid_fields",
+              "displayName": "invalid_fields",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "023c5704-3998-40a5-86f5-bfa4efe28c5d",
+      "name": "Update Repair Job"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "6MNM1cZYcmrK3bNw",
+          "mode": "list",
+          "cachedResultName": "job_status_history",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6MNM1cZYcmrK3bNw"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $json.job_id }}",
+            "previous_status": "={{ $(\"Validate Status Transition\").first().json.previous_status }}",
+            "new_status": "={{ $json.status }}",
+            "staff_notes": "={{ $(\"Validate Status Transition\").first().json.staff_notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "previous_status",
+              "displayName": "previous_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "new_status",
+              "displayName": "new_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "staff_notes",
+              "displayName": "staff_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "3095e005-2246-4657-be05-0532529a8d9e",
+      "name": "Record Status History"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Retreive Repair Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retreive Repair Job": {
+      "main": [
+        [
+          {
+            "node": "Validate Status Transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Status Transition": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Transition?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Transition?": {
+      "main": [
+        [
+          {
+            "node": "Update Repair Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Repair Job": {
+      "main": [
+        [
+          {
+            "node": "Record Status History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d5c360f2-5112-4faf-b9e5-066296d0b3e1",
+  "meta": {
+    "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
+  },
+  "nodeGroups": [],
+  "id": "N75D9gJOiBLJ9PJm",
+  "tags": []
+}
