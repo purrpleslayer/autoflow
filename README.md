@@ -105,6 +105,8 @@ node, as table identifiers may differ between installations.
 
 #### Customer Enquiry Processing
 
+![Customer Enquiry Processing](docs/images/customer_enquiry.png)
+
 Execute the workflow and submit a customer enquiry through
 the generated form.
 
@@ -113,6 +115,8 @@ customer response draft.
 
 #### Repair Job Tracking
 
+![Repair Job Tracking](docs/images/job_tracking.png)
+
 Execute the workflow and provide an existing job ID, a new
 status and optional staff notes.
 
@@ -120,6 +124,8 @@ Valid transitions update the repair job and create a status
 history record.
 
 #### Operational Reporting
+
+![Operational Reporting](docs/images/operational_reporting.png)
 
 Execute the workflow manually to generate a report.
 
