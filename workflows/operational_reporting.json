@@ -1,0 +1,321 @@
+{
+  "name": "Operational Reporting",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c7b42150-7b7b-4cf5-bca1-f816f6c658d2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6gmCwW5ji41GNOVn",
+          "mode": "list",
+          "cachedResultName": "repair_jobs",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6gmCwW5ji41GNOVn"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0fad9f59-148e-4fa5-99d8-21a8c7d66635",
+      "name": "Retrieve Repair Jobs",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all()\n  .map(item => item.json)\n  .filter(job => job.job_id)\n  .map(job => ({\n    site: job.site,\n    status: job.status,\n    request_type: job.request_type\n  }));\n\nreturn [\n  {\n    json: {\n      jobs: jobs\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a1888659-9d8d-4af9-8e83-2db374a7ed15",
+      "name": "Prepare Reporting Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://reporting:8000/report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3ac46958-2030-4425-8d9a-0430421a5518",
+      "name": "Generate Operational Report"
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $input.first().json;\n\nconst rows = [\n  {\n    generated_at: report.generated_at,\n    site: \"All Sites\",\n    ...report.summary\n  }\n];\n\nfor (const [site, metrics] of Object.entries(report.by_site)) {\n  rows.push({\n    generated_at: report.generated_at,\n    site: site,\n    ...metrics\n  });\n}\n\nreturn rows.map(row => ({ json: row }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "73015ce7-399a-4825-8830-f56afd5d3892",
+      "name": "Format Report Records"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "A5DvfTWmtCstuqEl",
+          "mode": "list",
+          "cachedResultName": "operational_reports",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/A5DvfTWmtCstuqEl"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "site",
+              "displayName": "site",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_jobs",
+              "displayName": "total_jobs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "needs_review",
+              "displayName": "needs_review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pending_assessment",
+              "displayName": "pending_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quotes_awaiting_assessment",
+              "displayName": "quotes_awaiting_assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quoted",
+              "displayName": "quoted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "booked",
+              "displayName": "booked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "in_repair",
+              "displayName": "in_repair",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "completed",
+              "displayName": "completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cancelled",
+              "displayName": "cancelled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "47ce03d8-7fb4-4e65-8226-21d7cfd95033",
+      "name": "Store Operational Report"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        192
+      ],
+      "id": "3f87df59-9d3a-4119-9bc2-bf40eecb72ff",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Repair Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Repair Jobs": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reporting Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reporting Data": {
+      "main": [
+        [
+          {
+            "node": "Generate Operational Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Operational Report": {
+      "main": [
+        [
+          {
+            "node": "Format Report Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Report Records": {
+      "main": [
+        [
+          {
+            "node": "Store Operational Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Repair Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2dfb86be-8529-4734-ba88-5e0c019bb032",
+  "meta": {
+    "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
+  },
+  "nodeGroups": [],
+  "id": "vcyhTEoPh4shynHc",
+  "tags": []
+}
