@@ -70,11 +70,14 @@
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
       "position": [
-        224,
+        160,
         0
       ],
       "id": "d819064a-2b5f-45d0-89a0-0ab62b6f9cb7",
-      "name": "Extract Enquiry Details"
+      "name": "Extract Enquiry Details",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -105,12 +108,12 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const customer = $(\"On form submission\").first().json;\nconst extracted = $json.output;\n\n// Identify missing required information\nconst requiredFields = [\n  \"vehicle_make\",\n  \"vehicle_model\",\n  \"vehicle_year\",\n  \"request_type\"\n];\n\nconst isMissing = value =>\n  value == null || String(value).trim() === \"\";\n\nconst missingFields = requiredFields.filter(field =>\n  isMissing(extracted[field])\n);\n\n// Require either a damage description or a repair request\nif (\n  isMissing(extracted.damage_description) &&\n  isMissing(extracted.repair_request)\n) {\n  missingFields.push(\"damage_description_or_repair_request\");\n}\n\n// Identify invalid information\nconst invalidFields = [];\n\nconst year = extracted.vehicle_year;\nconst currentYear = new Date().getFullYear();\n\nif (\n  year != null &&\n  (!Number.isInteger(year) ||\n   year < 1886 ||\n   year > currentYear + 1)\n) {\n  invalidFields.push(\"vehicle_year\");\n}\n\nconst validRequestTypes = [\n  \"quote\",\n  \"booking\",\n  \"status_update\",\n  \"general_enquiry\"\n];\n\nif (\n  extracted.request_type != null &&\n  !validRequestTypes.includes(extracted.request_type)\n) {\n  invalidFields.push(\"request_type\");\n}\n\n// Determine initial job status\nconst needsReview =\n  missingFields.length > 0 ||\n  invalidFields.length > 0 ||\n  extracted.request_type === \"status_update\";\n\n// Construct the job record\nreturn {\n  json: {\n    job_id: `AF-${$execution.id}`,\n    customer_name: customer.customer_name,\n    customer_email: customer.customer_email,\n    site: customer.site,\n    original_enquiry: customer.enquiry,\n\n    ...extracted,\n\n    status: needsReview\n      ? \"needs_review\"\n      : \"pending_assessment\",\n\n    missing_fields: missingFields,\n    invalid_fields: invalidFields,\n\n    created_at: customer.submittedAt,\n    updated_at: new Date().toISOString()\n  }\n};"
+        "jsCode": "const customer = $(\"On form submission\").first().json;\nconst extracted = $json.output;\n\n// Identify missing required information\nconst requiredFields = [\n  \"vehicle_make\",\n  \"vehicle_model\",\n  \"vehicle_year\",\n  \"request_type\"\n];\n\nconst isMissing = value =>\n  value == null || String(value).trim() === \"\";\n\nconst missingFields = requiredFields.filter(field =>\n  isMissing(extracted[field])\n);\n\n// Require either a damage description or a repair request\nif (\n  isMissing(extracted.damage_description) &&\n  isMissing(extracted.repair_request)\n) {\n  missingFields.push(\"damage_description_or_repair_request\");\n}\n\n// Identify invalid information\nconst invalidFields = [];\n\nif ($json.extraction_failed === true) {\n  invalidFields.push(\"ai_extraction_failed\");\n}\n\nconst year = extracted.vehicle_year;\nconst currentYear = new Date().getFullYear();\n\nif (\n  year != null &&\n  (!Number.isInteger(year) ||\n   year < 1886 ||\n   year > currentYear + 1)\n) {\n  invalidFields.push(\"vehicle_year\");\n}\n\nconst validRequestTypes = [\n  \"quote\",\n  \"booking\",\n  \"status_update\",\n  \"general_enquiry\"\n];\n\nif (\n  extracted.request_type != null &&\n  !validRequestTypes.includes(extracted.request_type)\n) {\n  invalidFields.push(\"request_type\");\n}\n\n// Determine initial job status\nconst needsReview =\n  missingFields.length > 0 ||\n  invalidFields.length > 0 ||\n  extracted.request_type === \"status_update\";\n\n// Construct the job record\nreturn {\n  json: {\n    job_id: `AF-${$execution.id}`,\n    customer_name: customer.customer_name,\n    customer_email: customer.customer_email,\n    site: customer.site,\n    original_enquiry: customer.enquiry,\n\n    ...extracted,\n\n    status: needsReview\n      ? \"needs_review\"\n      : \"pending_assessment\",\n\n    missing_fields: missingFields,\n    invalid_fields: invalidFields,\n\n    created_at: customer.submittedAt,\n    updated_at: new Date().toISOString()\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        496,
+        592,
         -16
       ],
       "id": "d942de1f-df4a-4cef-bbce-c22d5f1c00e5",
@@ -124,7 +127,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        752,
         -16
       ],
       "id": "640098f5-4cd1-4881-b713-0afd10fcf6d0",
@@ -303,7 +306,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        944,
+        928,
         -16
       ],
       "id": "22107384-1191-47da-be40-d3f8e5bc622b",
@@ -321,11 +324,14 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        1168,
-        -16
+        1376,
+        0
       ],
       "id": "c789f6f8-f58c-4f89-a3af-8b9ef74d1dd7",
-      "name": "Draft Enquiry Response"
+      "name": "Draft Enquiry Response",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -341,8 +347,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        1104,
-        192
+        1376,
+        176
       ],
       "id": "433c44bf-d1d3-4ede-ac4a-c55bf486338e",
       "name": "OpenAI Chat Model1",
@@ -443,11 +449,73 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1520,
+        1792,
         -16
       ],
       "id": "7bf8fa21-86e6-4540-a214-ad9a3b393163",
       "name": "Store Response Draft"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    extraction_failed: true,\n    output: {\n      vehicle_make: null,\n      vehicle_model: null,\n      vehicle_year: null,\n      damage_description: null,\n      repair_request: null,\n      request_type: null,\n      preferred_appointment: null\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        176
+      ],
+      "id": "c9e4fab5-4503-4b1e-b1fd-27be4c6cc753",
+      "name": "Handle Extraction Failure"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const job = $(\"Store Repair Job\").first().json;\n\nreturn {\n  json: {\n    text: `Dear Customer,\n\nThank you for your repair enquiry at our ${job.site} workshop.\n\nYour enquiry has been received and recorded under job reference ${job.job_id}. Our workshop team will review your request and follow up with further information.\n\nKind regards,\nAutoFlow Workshop Team`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -208
+      ],
+      "id": "8481e8dd-47f9-470d-91f7-8a429e64784a",
+      "name": "Generate Fallback Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "102ee4d2-3ecc-4bfe-b1af-d5330d778637",
+              "leftValue": "={{ String($json.invalid_fields ?? \"\").includes(\"ai_extraction_failed\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1104,
+        -16
+      ],
+      "id": "96e71c83-546c-4ba5-ae3e-18d66927657a",
+      "name": "Extraction Failed?"
     }
   ],
   "pinData": {},
@@ -482,6 +550,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Handle Extraction Failure",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -511,7 +586,7 @@
       "main": [
         [
           {
-            "node": "Draft Enquiry Response",
+            "node": "Extraction Failed?",
             "type": "main",
             "index": 0
           }
@@ -537,6 +612,53 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Generate Fallback Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Extraction Failure": {
+      "main": [
+        [
+          {
+            "node": "Validate Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Fallback Response": {
+      "main": [
+        [
+          {
+            "node": "Store Response Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraction Failed?": {
+      "main": [
+        [
+          {
+            "node": "Generate Fallback Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft Enquiry Response",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
@@ -546,7 +668,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "3f911b21-1fa4-4f9d-9d38-9f6ab155537e",
+  "versionId": "ed4d9b8e-a3e3-492f-8c1d-f7fd39c2189e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
