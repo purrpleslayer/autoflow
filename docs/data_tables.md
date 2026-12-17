@@ -38,6 +38,10 @@ Missing vehicle information may be stored as null.
 The `missing_fields` and `invalid_fields` columns contain
 serialised JSON arrays.
 
+The `invalid_fields` column may also contain the
+`ai_extraction_failed` flag when AI extraction fails
+after retrying.
+
 ### Job Statuses
 
 - needs_review
@@ -64,6 +68,9 @@ serialised JSON arrays.
 
 Maintains a history of successful repair status transitions.
 
+The automatically generated `createdAt` column records
+when each status history entry was created.
+
 | Column | Type |
 | --- | --- |
 | job_id | String |
@@ -73,7 +80,8 @@ Maintains a history of successful repair status transitions.
 
 ## customer_messages
 
-Stores generated customer communication drafts.
+Stores generated customer communication drafts and
+standard acknowledgement drafts generated during AI failures.
 
 | Column | Type |
 | --- | --- |
