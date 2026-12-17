@@ -65,37 +65,6 @@
     },
     {
       "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "value": "6gmCwW5ji41GNOVn",
-          "mode": "list",
-          "cachedResultName": "repair_jobs",
-          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6gmCwW5ji41GNOVn"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "job_id",
-              "keyValue": "={{ $json.job_id.trim().toUpperCase() }}"
-            }
-          ]
-        },
-        "limit": 1
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        224,
-        0
-      ],
-      "id": "8c001d6b-c1f4-4172-9b1e-a596b9856b75",
-      "name": "Retreive Repair Job",
-      "alwaysOutputData": true
-    },
-    {
-      "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "const form = $(\"On form submission\").first().json;\nconst job = $json;\n\n// Check whether the job exists\nif (!job.job_id) {\n  return {\n    json: {\n      valid: false,\n      message: \"Repair job not found.\"\n    }\n  };\n}\n\n// Define permitted status transitions\nconst allowedTransitions = {\n  needs_review: [\"pending_assessment\", \"cancelled\"],\n  pending_assessment: [\"quoted\", \"needs_review\", \"cancelled\"],\n  quoted: [\"booked\", \"cancelled\"],\n  booked: [\"in_repair\", \"cancelled\"],\n  in_repair: [\"completed\"],\n  completed: [],\n  cancelled: []\n};\n\nconst currentStatus = job.status;\nconst newStatus = form.new_status;\n\nconst allowed = allowedTransitions[currentStatus] ?? [];\n\n// Reject invalid transitions\nif (!allowed.includes(newStatus)) {\n  return {\n    json: {\n      valid: false,\n      job_id: job.job_id,\n      message: `Invalid transition: ${currentStatus} to ${newStatus}`\n    }\n  };\n}\n\n// Return validated status update\nreturn {\n  json: {\n    valid: true,\n    job_id: job.job_id,\n    previous_status: currentStatus,\n    new_status: newStatus,\n    staff_notes: form.staff_notes || \"\",\n    changed_at: new Date().toISOString()\n  }\n};"
       },
@@ -423,6 +392,37 @@
       ],
       "id": "3095e005-2246-4657-be05-0532529a8d9e",
       "name": "Record Status History"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6gmCwW5ji41GNOVn",
+          "mode": "list",
+          "cachedResultName": "repair_jobs",
+          "cachedResultUrl": "/projects/gx1MnfpDzLHGrTUI/datatables/6gmCwW5ji41GNOVn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_id",
+              "keyValue": "={{ $json.job_id.trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8c001d6b-c1f4-4172-9b1e-a596b9856b75",
+      "name": "Retrieve Repair Job",
+      "alwaysOutputData": true
     }
   ],
   "pinData": {},
@@ -431,18 +431,7 @@
       "main": [
         [
           {
-            "node": "Retreive Repair Job",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Retreive Repair Job": {
-      "main": [
-        [
-          {
-            "node": "Validate Status Transition",
+            "node": "Retrieve Repair Job",
             "type": "main",
             "index": 0
           }
@@ -488,6 +477,17 @@
           }
         ]
       ]
+    },
+    "Retrieve Repair Job": {
+      "main": [
+        [
+          {
+            "node": "Validate Status Transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -495,7 +495,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d5c360f2-5112-4faf-b9e5-066296d0b3e1",
+  "versionId": "654ba5a8-0105-4944-940c-fcc6dd050daf",
   "meta": {
     "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
   },
