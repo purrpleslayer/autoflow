@@ -1,0 +1,76 @@
+{
+  "name": "Customer Enquiry Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Automotive Repair Enquiry",
+        "formDescription": "Submit an enquiry about your vehicle repair.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "fieldName": "customer_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "fieldName": "customer_email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Preferred Workshop",
+              "fieldType": "dropdown",
+              "fieldName": "site",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Adelaide CBD"
+                  },
+                  {
+                    "option": "North Adelaide"
+                  },
+                  {
+                    "option": "Port Adelaide"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Enquiry Description",
+              "fieldType": "textarea",
+              "fieldName": "enquiry",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ea83105d-5c23-4fc5-9fd8-c8338300af52",
+      "name": "On form submission",
+      "webhookId": "2ee7e3f5-72dd-4e5e-b467-8a7f1e81484c"
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2aebf4a1-df8b-4550-9843-cb21b97c9fba",
+  "meta": {
+    "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
+  },
+  "nodeGroups": [],
+  "id": "pqv5t6c4TS6KIzDh",
+  "tags": []
+}
