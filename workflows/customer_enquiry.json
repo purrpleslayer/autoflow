@@ -366,11 +366,11 @@
           "mappingMode": "defineBelow",
           "value": {
             "job_id": "={{ $(\"Store Repair Job\").first().json.job_id }}",
-            "recepient_email": "={{ $(\"Store Repair Job\").first().json.customer_email }}",
             "subject": "=Repair enquiry - {{ $(\"Store Repair Job\").first().json.job_id }}",
             "message_type": "enquiry_response",
             "body": "={{ $json.text }}",
-            "review_status": "pending_review"
+            "review_status": "pending_review",
+            "recipient_email": "={{ $(\"Store Repair Job\").first().json.customer_email }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -385,8 +385,8 @@
               "removed": false
             },
             {
-              "id": "recepient_email",
-              "displayName": "recepient_email",
+              "id": "recipient_email",
+              "displayName": "recipient_email",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -546,7 +546,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "85123a7d-b39b-4f60-943c-06c2c551ec43",
+  "versionId": "3f911b21-1fa4-4f9d-9d38-9f6ab155537e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "56077ae6a27b7a1025005dbfe48b6825670eb8cf59be67e840e7f419c373cc07"
