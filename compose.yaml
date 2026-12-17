@@ -10,5 +10,12 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
 
+  reporting:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - ./reporting:/app:ro
+    command: ["python", "app.py"]
+    
 volumes:
   n8n_data:
