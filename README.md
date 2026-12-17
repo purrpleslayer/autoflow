@@ -10,6 +10,7 @@ businesses, focused on reducing repetitive administrative work.
 - Extract vehicle details, damage descriptions and repair requests using an LLM.
 - Validate extracted data and identify missing information.
 - Generate unique job IDs and store enquiry records.
+- Retry failed AI requests and preserve enquiries for manual review if extraction fails.
 
 ### Job Tracking
 - Maintain a centralised record of repair jobs across workshop locations.
@@ -19,6 +20,7 @@ businesses, focused on reducing repetitive administrative work.
 ### Customer Communication
 - Generate customer acknowledgement and follow-up drafts using an LLM.
 - Request clarification when enquiry information is incomplete.
+- Generate standard acknowledgement drafts if AI processing fails.
 - Store generated messages for manual staff review.
 
 ### Operational Reporting
@@ -55,6 +57,7 @@ containerised Python reporting service.
 - Git
 - Docker Engine and Docker Compose
 - OpenAI API key with available API credits
+- Node.js 22 or later (for JavaScript tests)
 
 
 ### 1. Clone the repository
@@ -111,7 +114,9 @@ Execute the workflow and submit a customer enquiry through
 the generated form.
 
 The workflow creates a repair job and stores a generated
-customer response draft.
+customer response draft. If AI extraction fails, the original enquiry
+is preserved for manual review and a standard acknowledgement
+draft is generated.
 
 #### Repair Job Tracking
 
@@ -132,6 +137,35 @@ Execute the workflow manually to generate a report.
 Publish the workflow to enable automatic daily report generation.
 
 Reports are scheduled for 8 AM in the Adelaide timezone.
+
+
+## Testing
+
+AutoFlow includes 14 automated tests covering enquiry validation,
+fallback logic, workflow error configuration and operational reporting.
+
+### Customer Enquiry Tests
+
+Run the JavaScript tests using Node.js:
+
+```bash
+node --test tests/customer_enquiry.test.cjs
+```
+
+The six tests execute JavaScript from the exported workflow using
+mocked n8n variables and verify its error-handling configuration.
+
+### Operational Reporting Tests
+
+Run the eight Python tests inside the reporting container:
+
+```bash
+docker compose exec reporting python -m unittest -v test_app
+```
+
+The tests cover job counts, status metrics, outstanding quotes,
+multi-site aggregation and empty datasets.
+
 
 ## Stopping the Services
 
