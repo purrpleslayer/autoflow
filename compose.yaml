@@ -1,0 +1,14 @@
+services:
+  n8n:
+    image: n8nio/n8n:3.6.5
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Australia/Adelaide
+      TZ: Australia/Adelaide
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
